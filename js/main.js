@@ -42,7 +42,7 @@ function createTileElement(tile) {
   return element;
 }
 
-function renderTiles() {
+function renderTiles(removedTiles) {
   for (let row = 0; row < SIZE; row++) {
     for (let col = 0; col < SIZE; col++) {
       const tile = board[row][col];
@@ -57,6 +57,19 @@ function renderTiles() {
       }
     }
   }
+
+  for (let i = 0; i < removedTiles.length; i++) {
+    const tile = removedTiles[i];
+    const element = tileElements[tile.id];
+    if (element !== undefined) {
+      element.classList.add("tile-removed");
+      setTilePosition(element, tile.row, tile.col);
+      delete tileElements[tile.id];
+      setTimeout(function () {
+        element.remove();
+      }, 150);
+    }
+  }
 }
 
 function clearTiles() {
@@ -68,8 +81,8 @@ function updateScore() {
   scoreElement.textContent = score;
 }
 
-function render() {
-  renderTiles();
+function render(removedTiles) {
+  renderTiles(removedTiles);
   updateScore();
 }
 
@@ -77,8 +90,35 @@ function startNewGame() {
   board = createStartBoard();
   score = 0;
   clearTiles();
-  render();
+  render([]);
 }
+
+function makeMove(direction) {
+  const result = moveTiles(board, direction);
+
+  board = result.board;
+  score = score + result.points;
+  addNewTiles(board, 1, 2);
+  render(result.removed);
+}
+
+document.addEventListener("keydown", function (event) {
+  let direction = null;
+  if (event.key === "ArrowLeft") {
+    direction = "left";
+  } else if (event.key === "ArrowRight") {
+    direction = "right";
+  } else if (event.key === "ArrowUp") {
+    direction = "up";
+  } else if (event.key === "ArrowDown") {
+    direction = "down";
+  }
+
+  if (direction !== null) {
+    event.preventDefault();
+    makeMove(direction);
+  }
+});
 
 restartButton.addEventListener("click", startNewGame);
 createGrid();
