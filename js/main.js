@@ -3,9 +3,15 @@ const tilesElement = document.getElementById("tiles");
 const scoreElement = document.getElementById("score");
 const undoButton = document.getElementById("undo-button");
 const restartButton = document.getElementById("restart-button");
+const leadersButton = document.getElementById("leaders-button");
 const gameOverElement = document.getElementById("game-over");
 const gameOverMessage = document.getElementById("game-over-message");
+const nameInput = document.getElementById("name-input");
+const saveButton = document.getElementById("save-button");
 const newGameButton = document.getElementById("new-game-button");
+const leadersModal = document.getElementById("leaders-modal");
+const leadersBody = document.getElementById("leaders-body");
+const closeLeadersButton = document.getElementById("close-leaders-button");
 
 let board = [];
 let score = 0;
@@ -97,6 +103,15 @@ function render(removedTiles) {
   updateUndoButton();
 }
 
+function saveGame() {
+  saveGameState({
+    board: boardToValues(board),
+    score: score,
+    previousState: previousState,
+    isGameOver: isGameOver
+  });
+}
+
 function startNewGame() {
   board = createStartBoard();
   score = 0;
@@ -105,10 +120,27 @@ function startNewGame() {
   hideGameOver();
   clearTiles();
   render([]);
+  saveGame();
+}
+
+function loadGame() {
+  const state = loadGameState();
+  if (state === null) {
+    startNewGame();
+    return;
+  }
+  board = boardFromValues(state.board);
+  score = state.score;
+  previousState = state.previousState;
+  isGameOver = state.isGameOver;
+  render([]);
+  if (isGameOver) {
+    showGameOver();
+  }
 }
 
 function makeMove(direction) {
-  if (isGameOver) {
+  if (isGameOver || !leadersModal.classList.contains("hidden")) {
     return;
   }
 
@@ -129,6 +161,8 @@ function makeMove(direction) {
     updateUndoButton();
     showGameOver();
   }
+
+  saveGame();
 }
 
 function undoMove() {
@@ -140,10 +174,14 @@ function undoMove() {
   previousState = null;
   clearTiles();
   render([]);
+  saveGame();
 }
 
 function showGameOver() {
   gameOverMessage.textContent = "Игра окончена! Ваш счёт: " + score;
+  nameInput.value = "";
+  nameInput.classList.remove("hidden");
+  saveButton.classList.remove("hidden");
   gameOverElement.classList.remove("hidden");
 }
 
@@ -151,7 +189,58 @@ function hideGameOver() {
   gameOverElement.classList.add("hidden");
 }
 
+function saveResult() {
+  const name = nameInput.value.trim();
+  if (name === "") {
+    nameInput.focus();
+    return;
+  }
+  addLeader(name, score);
+  nameInput.classList.add("hidden");
+  saveButton.classList.add("hidden");
+  gameOverMessage.textContent = "Ваш рекорд сохранен";
+}
+
+function addCell(row, text) {
+  const cell = document.createElement("td");
+  cell.textContent = text;
+  row.appendChild(cell);
+}
+
+function showLeaders() {
+  const leaders = getLeaders();
+  leadersBody.innerHTML = "";
+
+  if (leaders.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.textContent = "Пока нет рекордов";
+    row.appendChild(cell);
+    leadersBody.appendChild(row);
+  }
+
+  for (let i = 0; i < leaders.length; i++) {
+    const row = document.createElement("tr");
+    addCell(row, i + 1);
+    addCell(row, leaders[i].name);
+    addCell(row, leaders[i].score);
+    addCell(row, leaders[i].date);
+    leadersBody.appendChild(row);
+  }
+
+  leadersModal.classList.remove("hidden");
+}
+
+function hideLeaders() {
+  leadersModal.classList.add("hidden");
+}
+
 document.addEventListener("keydown", function (event) {
+  if (event.target === nameInput) {
+    return;
+  }
+
   let direction = null;
   if (event.key === "ArrowLeft") {
     direction = "left";
@@ -172,5 +261,15 @@ document.addEventListener("keydown", function (event) {
 restartButton.addEventListener("click", startNewGame);
 newGameButton.addEventListener("click", startNewGame);
 undoButton.addEventListener("click", undoMove);
+saveButton.addEventListener("click", saveResult);
+leadersButton.addEventListener("click", showLeaders);
+closeLeadersButton.addEventListener("click", hideLeaders);
+
+leadersModal.addEventListener("click", function (event) {
+  if (event.target === leadersModal) {
+    hideLeaders();
+  }
+});
+
 createGrid();
-startNewGame();
+loadGame();
