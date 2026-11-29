@@ -1,10 +1,16 @@
 const gridElement = document.getElementById("grid");
 const tilesElement = document.getElementById("tiles");
 const scoreElement = document.getElementById("score");
+const undoButton = document.getElementById("undo-button");
 const restartButton = document.getElementById("restart-button");
+const gameOverElement = document.getElementById("game-over");
+const gameOverMessage = document.getElementById("game-over-message");
+const newGameButton = document.getElementById("new-game-button");
 
 let board = [];
 let score = 0;
+let previousState = null;
+let isGameOver = false;
 let tileElements = {};
 
 function createGrid() {
@@ -81,19 +87,32 @@ function updateScore() {
   scoreElement.textContent = score;
 }
 
+function updateUndoButton() {
+  undoButton.disabled = previousState === null || isGameOver;
+}
+
 function render(removedTiles) {
   renderTiles(removedTiles);
   updateScore();
+  updateUndoButton();
 }
 
 function startNewGame() {
   board = createStartBoard();
   score = 0;
+  previousState = null;
+  isGameOver = false;
+  hideGameOver();
   clearTiles();
   render([]);
 }
 
 function makeMove(direction) {
+  if (isGameOver) {
+    return;
+  }
+
+  const oldState = { board: boardToValues(board), score: score };
   const result = moveTiles(board, direction);
   if (!result.moved) {
     return;
@@ -101,8 +120,35 @@ function makeMove(direction) {
 
   board = result.board;
   score = score + result.points;
+  previousState = oldState;
   addNewTiles(board, 1, 2);
   render(result.removed);
+
+  if (!canMove(board)) {
+    isGameOver = true;
+    updateUndoButton();
+    showGameOver();
+  }
+}
+
+function undoMove() {
+  if (previousState === null || isGameOver) {
+    return;
+  }
+  board = boardFromValues(previousState.board);
+  score = previousState.score;
+  previousState = null;
+  clearTiles();
+  render([]);
+}
+
+function showGameOver() {
+  gameOverMessage.textContent = "Игра окончена! Ваш счёт: " + score;
+  gameOverElement.classList.remove("hidden");
+}
+
+function hideGameOver() {
+  gameOverElement.classList.add("hidden");
 }
 
 document.addEventListener("keydown", function (event) {
@@ -124,5 +170,7 @@ document.addEventListener("keydown", function (event) {
 });
 
 restartButton.addEventListener("click", startNewGame);
+newGameButton.addEventListener("click", startNewGame);
+undoButton.addEventListener("click", undoMove);
 createGrid();
 startNewGame();

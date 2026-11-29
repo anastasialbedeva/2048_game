@@ -183,3 +183,52 @@ function moveTiles(board, direction) {
 
   return { board: newBoard, removed: removed, points: points, moved: moved };
 }
+
+function canMove(board) {
+  for (let row = 0; row < SIZE; row++) {
+    for (let col = 0; col < SIZE; col++) {
+      const tile = board[row][col];
+      if (tile === null) {
+        return true;
+      }
+      if (col + 1 < SIZE && board[row][col + 1] !== null && board[row][col + 1].value === tile.value) {
+        return true;
+      }
+      if (row + 1 < SIZE && board[row + 1][col] !== null && board[row + 1][col].value === tile.value) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function boardToValues(board) {
+  const values = [];
+  for (let row = 0; row < SIZE; row++) {
+    const line = [];
+    for (let col = 0; col < SIZE; col++) {
+      if (board[row][col] === null) {
+        line.push(0);
+      } else {
+        line.push(board[row][col].value);
+      }
+    }
+    values.push(line);
+  }
+  return values;
+}
+
+function boardFromValues(values) {
+  const board = createEmptyBoard();
+  for (let row = 0; row < SIZE; row++) {
+    for (let col = 0; col < SIZE; col++) {
+      if (values[row][col] !== 0) {
+        const tile = createTile(values[row][col], row, col);
+        tile.isNew = false;
+        board[row][col] = tile;
+      }
+    }
+  }
+  return board;
+}
+
