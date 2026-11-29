@@ -95,6 +95,9 @@ function startNewGame() {
 
 function makeMove(direction) {
   const result = moveTiles(board, direction);
+  if (!result.moved) {
+    return;
+  }
 
   board = result.board;
   score = score + result.points;
