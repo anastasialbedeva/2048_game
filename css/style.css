@@ -87,6 +87,7 @@ body {
   height: var(--board-size);
   background-color: #bbada0;
   border-radius: 8px;
+  touch-action: none;
 }
 
 .grid {

@@ -1,3 +1,4 @@
+const boardElement = document.getElementById("board");
 const gridElement = document.getElementById("grid");
 const tilesElement = document.getElementById("tiles");
 const scoreElement = document.getElementById("score");
@@ -18,6 +19,8 @@ let score = 0;
 let previousState = null;
 let isGameOver = false;
 let tileElements = {};
+let touchStartX = 0;
+let touchStartY = 0;
 
 function createGrid() {
   for (let i = 0; i < SIZE * SIZE; i++) {
@@ -255,6 +258,34 @@ document.addEventListener("keydown", function (event) {
   if (direction !== null) {
     event.preventDefault();
     makeMove(direction);
+  }
+});
+
+boardElement.addEventListener("touchstart", function (event) {
+  touchStartX = event.touches[0].clientX;
+  touchStartY = event.touches[0].clientY;
+});
+
+boardElement.addEventListener("touchend", function (event) {
+  const diffX = event.changedTouches[0].clientX - touchStartX;
+  const diffY = event.changedTouches[0].clientY - touchStartY;
+
+  if (Math.abs(diffX) < 30 && Math.abs(diffY) < 30) {
+    return;
+  }
+
+  if (Math.abs(diffX) > Math.abs(diffY)) {
+    if (diffX > 0) {
+      makeMove("right");
+    } else {
+      makeMove("left");
+    }
+  } else {
+    if (diffY > 0) {
+      makeMove("down");
+    } else {
+      makeMove("up");
+    }
   }
 });
 
