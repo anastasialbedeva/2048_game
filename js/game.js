@@ -1,6 +1,17 @@
 const SIZE = 4;
 let nextTileId = 1;
 
+function randomInt(max) {
+  return Math.floor(Math.random() * max);
+}
+
+function randomTileValue() {
+  if (Math.random() < 0.9) {
+    return 2;
+  }
+  return 4;
+}
+
 function createTile(value, row, col) {
   const tile = {
     id: nextTileId,
