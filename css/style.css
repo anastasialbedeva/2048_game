@@ -129,6 +129,108 @@ body {
   font-weight: bold;
   background-color: #eee4da;
   color: #776e65;
+  transition: top 0.15s ease, left 0.15s ease;
+  z-index: 2;
+}
+
+.tile-new {
+  animation: appear 0.2s ease 0.1s backwards;
+}
+
+.tile-merged {
+  animation: pop 0.2s ease 0.1s backwards;
+  z-index: 3;
+}
+
+.tile-removed {
+  z-index: 1;
+}
+
+@keyframes appear {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tile-2 {
+  background-color: #eee4da;
+  color: #776e65;
+}
+
+.tile-4 {
+  background-color: #ede0c8;
+  color: #776e65;
+}
+
+.tile-8 {
+  background-color: #f2b179;
+  color: #f9f6f2;
+}
+
+.tile-16 {
+  background-color: #f59563;
+  color: #f9f6f2;
+}
+
+.tile-32 {
+  background-color: #f67c5f;
+  color: #f9f6f2;
+}
+
+.tile-64 {
+  background-color: #f65e3b;
+  color: #f9f6f2;
+}
+
+.tile-128 {
+  background-color: #edcf72;
+  color: #f9f6f2;
+  font-size: 40px;
+}
+
+.tile-256 {
+  background-color: #edcc61;
+  color: #f9f6f2;
+  font-size: 40px;
+}
+
+.tile-512 {
+  background-color: #edc850;
+  color: #f9f6f2;
+  font-size: 40px;
+}
+
+.tile-1024 {
+  background-color: #edc53f;
+  color: #f9f6f2;
+  font-size: 32px;
+}
+
+.tile-2048 {
+  background-color: #edc22e;
+  color: #f9f6f2;
+  font-size: 32px;
+}
+
+.tile-super {
+  background-color: #3c3a32;
+  color: #f9f6f2;
+  font-size: 28px;
 }
 
 .game-over {
@@ -204,6 +306,54 @@ body {
 .leaders-table td {
   padding: 8px;
   border-bottom: 1px solid #d6cdc4;
+}
+
+@media (max-width: 520px) {
+  .board {
+    --gap: 10px;
+  }
+
+  .title {
+    font-size: 48px;
+  }
+
+  .buttons {
+    flex-wrap: wrap;
+  }
+
+  .button {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+
+  .tile {
+    font-size: 32px;
+  }
+
+  .tile-128,
+  .tile-256,
+  .tile-512 {
+    font-size: 26px;
+  }
+
+  .tile-1024,
+  .tile-2048 {
+    font-size: 20px;
+  }
+
+  .tile-super {
+    font-size: 18px;
+  }
+
+  .game-over-message {
+    font-size: 22px;
+  }
+
+  .leaders-table th,
+  .leaders-table td {
+    padding: 6px 4px;
+    font-size: 14px;
+  }
 }
 
 .hidden {
