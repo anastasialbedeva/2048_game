@@ -243,3 +243,18 @@ function boardFromValues(values) {
   return board;
 }
 
+if (typeof module !== "undefined") {
+  module.exports = {
+    SIZE: SIZE,
+    createTile: createTile,
+    createEmptyBoard: createEmptyBoard,
+    getEmptyCells: getEmptyCells,
+    addNewTiles: addNewTiles,
+    createStartBoard: createStartBoard,
+    slideLine: slideLine,
+    moveTiles: moveTiles,
+    canMove: canMove,
+    boardToValues: boardToValues,
+    boardFromValues: boardFromValues
+  };
+}

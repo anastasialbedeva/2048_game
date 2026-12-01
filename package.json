@@ -1,0 +1,8 @@
+{
+  "name": "2048_game",
+  "version": "1.0.0",
+  "description": "Игра 2048 на чистом JavaScript",
+  "scripts": {
+    "test": "node --test"
+  }
+}
